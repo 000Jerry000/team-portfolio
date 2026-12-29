@@ -1,0 +1,60 @@
+---
+import { career } from '../data/site';
+import Section from './Section.astro';
+const years = career.items.map((c) => c.from.slice(0, 4));
+---
+<Section id="career" sky="career">
+  <div class="wrap">
+    <h2 id="career-title" class="reveal">{career.heading}</h2>
+    <p class="lead reveal">{career.lead}</p>
+    <div class="grid" data-career data-years={years.join(',')}>
+      <div class="year" aria-hidden="true">
+        {[...years[0]].map((d) => <span class="digit"><span data-digit style={`--n:${d}`}>{Array.from({ length: 10 }, (_, n) => <i>{n}</i>)}</span></span>)}
+      </div>
+      <ol>
+        {career.items.map((c) => (
+          <li data-career-item>
+            <p class="when"><time>{c.from}</time> – {c.to ? <time>{c.to}</time> : '現在'}{c.place && <span>{c.place}</span>}</p>
+            <h3>{c.title}</h3>
+            <p class="body">{c.body}</p>
+            {c.within && (
+              <div class="within">
+                <p class="when"><time>{c.within.from}</time> – <time>{c.within.to}</time></p>
+                <h4>{c.within.title}</h4>
+                <p>{c.within.body}</p>
+              </div>
+            )}
+            {c.after && <p class="after">{c.after}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</Section>
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 88px); margin-top: clamp(48px, 9vh, 96px); align-items: start; }
+  .year { position: sticky; top: 30vh; display: flex; font: italic 700 min(13.5vw, 12.5rem)/1 var(--latin); font-feature-settings: 'lnum', 'tnum'; letter-spacing: -.02em; }
+  .digit { height: 1em; overflow: hidden; padding-right: .05em; }
+  .digit > span { display: block; transform: translateY(calc(var(--n) * -1em)); transition: transform .9s var(--ease); }
+  .digit i { display: block; height: 1em; }
+  ol { --p: 1; position: relative; margin: 0; padding: 0 0 0 clamp(28px, 4vw, 56px); list-style: none; }
+  ol::before, ol::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; }
+  ol::before { width: 1px; left: 3px; background: var(--line); }
+  /* Tapers at both ends, like the strokes of the logo. */
+  ol::after { background: var(--red); clip-path: polygon(50% 0, 100% 8%, 82% 70%, 50% 100%, 18% 70%, 0 8%); transform: scaleY(var(--p)); transform-origin: 50% 0; }
+  li { padding-bottom: clamp(64px, 11vh, 112px); }
+  li:last-child { padding-bottom: 0; }
+  .when { display: flex; flex-wrap: wrap; gap: .4em; margin: 0 0 8px; font: 700 1.1875rem/1.5 var(--latin); font-feature-settings: 'lnum', 'tnum'; }
+  .when span { margin-left: .8em; font: 400 1rem/1.75 var(--sans); color: var(--ink-2); }
+  h3 { margin: 0 0 12px; }
+  .body { margin: 0; }
+  .within { margin-top: 28px; padding: 24px 28px; background: rgb(255 255 255 / .55); }
+  .within h4 { margin: 0 0 4px; font: 700 1.25rem/1.5 var(--sans); }
+  .within p:last-child { margin: 0; color: var(--ink-2); }
+  .after { margin: 28px 0 0; color: var(--ink-2); font-size: .9375rem; }
+  .after::before { content: ''; display: inline-block; width: 28px; height: 1px; background: currentColor; vertical-align: middle; margin-right: 12px; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .year { display: none; }
+  }
+</style>

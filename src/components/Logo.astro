@@ -1,0 +1,13 @@
+---
+import { LOGO_PATH, LOGO_PEN, LOGO_VIEWBOX } from '../lib/logo';
+interface Props { write?: boolean }
+const { write = false } = Astro.props;
+---
+<svg class:list={['logo', { 'logo--write': write }]} viewBox={LOGO_VIEWBOX} aria-hidden="true" focusable="false">
+  {write && (
+    <mask id="logo-pen" maskUnits="userSpaceOnUse" x="60" y="80" width="980" height="1120">
+      <path class="logo__pen" d={LOGO_PEN} pathLength="1" fill="none" stroke="#fff" stroke-width="124" stroke-linejoin="round" />
+    </mask>
+  )}
+  <path class="logo__ink" d={LOGO_PATH} fill="currentColor" fill-rule="evenodd" />
+</svg>

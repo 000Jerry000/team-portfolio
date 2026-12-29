@@ -1,0 +1,74 @@
+---
+import '@fontsource/zen-old-mincho/700.css';
+import '@fontsource/zen-kaku-gothic-new/400.css';
+import '@fontsource/zen-kaku-gothic-new/500.css';
+import '@fontsource/zen-kaku-gothic-new/700.css';
+import '@fontsource-variable/ysabeau/wght.css';
+import '@fontsource-variable/ysabeau/wght-italic.css';
+import '../styles/global.css';
+import Background from '../components/Background.astro';
+import Career from '../components/Career.astro';
+import Contact from '../components/Contact.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Horizon from '../components/Horizon.astro';
+import Profile from '../components/Profile.astro';
+import Services from '../components/Services.astro';
+import Skills from '../components/Skills.astro';
+import Vision from '../components/Vision.astro';
+import Works from '../components/Works.astro';
+import { site } from '../data/site';
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.title}</title>
+    <meta name="description" content={site.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta name="theme-color" content="#090b20" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // The opening plays on arrival, but not when someone comes back with the browser's Back button.
+      if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward')
+        document.documentElement.classList.add('intro');
+      // The services move sideways, unless the window is too low for them or less motion is preferred.
+      {
+        const slide = matchMedia('(min-height: 500px) and (prefers-reduced-motion: no-preference)');
+        const set = () => document.documentElement.classList.toggle('slide', slide.matches);
+        set();
+        slide.addEventListener('change', set);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#profile">本文へ移動</a>
+    <Header />
+    <Background />
+    <canvas class="opening" data-opening aria-hidden="true"></canvas>
+    <main>
+      <Hero />
+      <Horizon from="hero" to="profile" />
+      <Profile />
+      <Horizon from="profile" to="vision" size="long" />
+      <Vision />
+      <Horizon from="vision" to="services" />
+      <Services />
+      <Horizon from="services" to="career" />
+      <Career />
+      <Horizon from="career" to="skills" size="long" />
+      <Skills />
+      <Horizon from="skills" to="works" />
+      <Works />
+      <Horizon from="works" to="contact" size="long" />
+      <Contact />
+    </main>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

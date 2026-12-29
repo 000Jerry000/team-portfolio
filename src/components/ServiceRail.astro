@@ -1,0 +1,195 @@
+---
+/**
+ * The services of one field: a section of their own, moving sideways as the page is scrolled down.
+ * `.slide` on <html> (set in index.astro) switches the sideways layout on. Without it, and in print, they stack.
+ */
+import type { ServiceField } from '../data/site';
+import { scroll } from '../lib/motion';
+import DemoChat from './DemoChat.astro';
+import DemoDocuments from './DemoDocuments.astro';
+import DemoImages from './DemoImages.astro';
+import DemoLocation from './DemoLocation.astro';
+import DemoMembers from './DemoMembers.astro';
+import DemoPayment from './DemoPayment.astro';
+import DemoRecords from './DemoRecords.astro';
+import DemoReservations from './DemoReservations.astro';
+import DemoTasks from './DemoTasks.astro';
+interface Props extends ServiceField { id: string }
+/** The demo of each service, by its `id` in site.ts. */
+const demos = {
+  documents: DemoDocuments, images: DemoImages, records: DemoRecords,
+  members: DemoMembers, tasks: DemoTasks, reservations: DemoReservations,
+  chat: DemoChat, location: DemoLocation, payment: DemoPayment,
+} as Record<string, any>;
+const { id, heading, items } = Astro.props;
+const { hold, move } = scroll.services;
+const travel = items.length * hold + (items.length - 1) * move;
+---
+<section aria-labelledby={id} data-rail style={`--travel:${travel};--count:${items.length}`}>
+  <div class="pin" data-pin>
+    <div class="wrap top">
+      <h3 id={id}>{heading}</h3>
+      <nav aria-label={heading}>
+        <ol>{items.map((s) => <li><a href={`#service-${s.id}`} data-panel-link>{s.title}</a></li>)}</ol>
+        <i data-marker></i>
+      </nav>
+    </div>
+    <div class="track" data-track>
+      {items.map((s) => {
+        const Demo = demos[s.id];
+        return (
+          <article id={`service-${s.id}`} class="stage s0 s1 s2 s3" data-demo={s.id} data-panel>
+            <div class="head"><h4>{s.title}</h4><p class="body">{s.body}</p></div>
+            <div class="frame">
+              <div class="chrome"><span>架空の業務例</span></div>
+              <div class="scene" data-scene><Demo /></div>
+              <div class="foot">
+                <p class="phrase" aria-hidden="true">{s.steps.map((st) => <span>{st.phrase}</span>)}</p>
+                <button type="button" data-replay>最初から見る</button>
+                <ol>{s.steps.map((st) => <li><strong>{st.label}</strong><span>{st.note}</span></li>)}</ol>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+<style>
+  /* ---------- Shared by both layouts ---------- */
+  .stage { --ai: #0c6a8c; --ai-soft: #d9eef6; }
+  h4 { margin: 0; font: 700 clamp(1.375rem, 2.3vw, 2rem)/1.5 var(--mincho); text-wrap: balance; word-break: auto-phrase; }
+  .frame { background: #fff; border: 1px solid #c9d6df; color: #1b2433; }
+  .chrome { display: flex; justify-content: flex-end; padding: 9px 20px; background: #eef4f8; border-bottom: 1px solid #c9d6df; font-size: .8125rem; color: #47566a; }
+  /* The demos arrange themselves by the room in here, not by the size of the window. */
+  .scene { container: scene / inline-size; position: relative; overflow: hidden; background: #f6fafc; transition: opacity .3s; }
+  /* Between two runs: the scene fades out and resets while it cannot be seen. */
+  .stage.rewind .scene { opacity: 0; }
+  .stage.rewind .scene :global(*) { transition: none !important; animation: none !important; }
+  .foot { display: grid; grid-template-columns: 1fr auto; gap: 20px 32px; align-items: center; padding: clamp(20px, 3vw, 36px); border-top: 1px solid #c9d6df; }
+  .phrase { display: grid; margin: 0; font: 700 clamp(1.375rem, 3vw, 2.125rem)/1.4 var(--mincho); }
+  .phrase span { grid-area: 1 / 1; opacity: 0; transform: translateY(.4em); transition: opacity .35s, transform .6s var(--ease); }
+  .stage:not(.s1) .phrase span:nth-child(1), .stage.s1:not(.s3) .phrase span:nth-child(2), .stage.s3 .phrase span:nth-child(3) { opacity: 1; transform: none; }
+  button { min-height: 44px; padding: 0 20px; border: 1px solid #1b2433; background: transparent; color: inherit; font: 500 .9375rem/1 var(--sans); cursor: pointer; transition: background .2s, color .2s; }
+  button:hover { background: #1b2433; color: #fff; }
+  :global(html:not(.js)) button { display: none; }
+  .foot ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
+  .foot li { padding-top: 12px; border-top: 2px solid #c9d6df; font-size: .9375rem; position: relative; }
+  .foot li::before { content: ''; position: absolute; inset: -2px auto auto 0; width: 100%; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s var(--ease); }
+  .foot li:nth-child(1)::before, .s1 .foot li:nth-child(2)::before, .s3 .foot li:nth-child(3)::before { transform: none; }
+  .foot li strong { display: block; font-weight: 700; }
+  .foot li span { color: #47566a; text-wrap: pretty; word-break: auto-phrase; }
+
+  /* ---------- Stacked ---------- */
+  section { margin-top: clamp(72px, 12vh, 128px); }
+  nav { display: none; }
+  .track { position: relative; z-index: 2; padding-inline: var(--edge); }
+  .stage { margin-top: clamp(48px, 8vh, 88px); }
+  .head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px clamp(32px, 6vw, 88px); align-items: baseline; margin-bottom: 32px; }
+  .head .body { margin: 0; max-width: 36em; }
+  @media (max-width: 760px) {
+    .head { grid-template-columns: minmax(0, 1fr); }
+    .foot { grid-template-columns: 1fr; }
+    .foot button { justify-self: start; order: 3; }
+    .foot ol { grid-template-columns: 1fr; gap: 14px; }
+  }
+
+  /* ---------- Sideways ---------- */
+  @media screen {
+    /* The extra height is the distance scrolled while the services pass by. */
+    :global(.slide) section { height: calc(100vh * (1 + var(--travel))); height: calc(100svh * (1 + var(--travel))); margin-top: 0; }
+    :global(.slide) .pin {
+      container: pin / size; position: sticky; top: 0; z-index: 2; height: 100vh; height: 100svh; overflow: hidden; overflow: clip;
+      display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: calc(var(--header-h) + 16px) 0 24px;
+    }
+    :global(.slide) .top { flex: none; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px clamp(32px, 5vw, 72px); align-items: end; }
+    :global(.slide) .top h3 { font-size: clamp(1.1875rem, 1.9vw, 1.625rem); }
+    :global(.slide) nav { display: block; position: relative; border-bottom: 2px solid #c9d6df; }
+    nav ol { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+    nav a { display: flex; align-items: center; min-height: 44px; color: var(--ink-2); font-size: .9375rem; line-height: 1.4; text-decoration: none; }
+    nav a:hover, nav a[aria-current] { color: var(--ink); }
+    nav a[aria-current] { font-weight: 700; }
+    nav i { position: absolute; left: 0; bottom: -2px; width: calc(100% / var(--count)); height: 2px; background: var(--red); }
+
+    :global(.slide) .track { flex: 0 1 43rem; min-height: 0; display: flex; gap: clamp(12px, 4vw, 56px); will-change: transform; }
+    :global(.slide) .stage {
+      position: relative; flex: 0 0 100%; min-width: 0; margin: 0; display: grid; background: #fff; border: 1px solid #c9d6df; color: #1b2433;
+      grid-template: 'head chrome' auto 'head scene' minmax(0, 1fr) 'foot scene' auto / clamp(250px, 31%, 420px) minmax(0, 1fr);
+    }
+    :global(.slide) .frame { display: contents; }
+    :global(.slide) .head { grid-area: head; display: block; margin: 0; padding: 32px 32px 0; }
+    :global(.slide) h4 { margin-bottom: 10px; font-size: clamp(1.375rem, 1.9vw, 1.75rem); }
+    :global(.slide) .head .body { font-size: 1rem; line-height: 1.8; }
+    :global(.slide) .chrome { grid-area: chrome; justify-content: flex-start; align-items: center; min-height: 46px; padding-block: 0; border-left: 1px solid #c9d6df; }
+    :global(.slide) .scene { container-type: size; grid-area: scene; display: grid; align-content: center; border-left: 1px solid #c9d6df; }
+    :global(.slide) .foot { grid-area: foot; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0 32px 28px; border: 0; }
+    :global(.slide) .phrase { font-size: clamp(1.375rem, 2.1vw, 1.875rem); }
+    :global(.slide) .foot ol { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    :global(.slide) .foot li { padding-top: 8px; line-height: 1.7; }
+    :global(.slide) button { position: absolute; top: 0; right: 0; border-width: 0 0 0 1px; border-color: #c9d6df; font-size: .875rem; }
+  }
+  /* A low window, such as a small laptop. */
+  @media screen and (min-width: 700px) and (max-height: 779px) and (orientation: landscape) {
+    :global(.slide) .pin { gap: 12px; padding: calc(var(--header-h) + 4px) 0 14px; }
+    :global(.slide) .head { padding: 20px 24px 0; }
+    :global(.slide) h4 { margin-bottom: 4px; font-size: 1.375rem; }
+    :global(.slide) .head .body { font-size: .9375rem; line-height: 1.65; }
+    :global(.slide) .foot { gap: 10px; padding: 0 24px 18px; }
+    :global(.slide) .phrase { font-size: 1.375rem; }
+    :global(.slide) .foot ol { gap: 8px; }
+    :global(.slide) .foot li { display: flex; flex-wrap: wrap; gap: 0 1em; padding-top: 5px; font-size: .875rem; line-height: 1.6; }
+  }
+  @media screen and (min-width: 700px) and (max-width: 1099px) and (orientation: landscape) {
+    :global(.slide) .head, :global(.slide) .foot { padding-inline: 24px; }
+    :global(.slide) .phrase { font-size: 1.1875rem; }
+  }
+  /* No room for the names of the services next to the heading. */
+  @media screen and (max-width: 999px) {
+    :global(.slide) .top { grid-template-columns: minmax(0, 1fr); }
+    :global(.slide) nav ol { display: none; }
+  }
+  /* Tablets held upright, and phones: the text above, the demo below. */
+  @media screen and (max-width: 1180px) and (orientation: portrait), screen and (max-width: 699px) {
+    :global(.slide) .track { flex-basis: 60rem; }
+    :global(.slide) .stage { grid-template: 'head' auto 'chrome' auto 'scene' minmax(0, 1fr) 'phrase' auto 'steps' auto / minmax(0, 1fr); }
+    :global(.slide) .head { padding: 24px 28px 20px; }
+    :global(.slide) .chrome { border: solid #c9d6df; border-width: 1px 0; }
+    /* A large upright tablet has room to spare: see fit() in slide.ts. */
+    :global(.slide) .scene { --need: 690; --grow: 1.25; border-left: 0; border-bottom: 1px solid #c9d6df; }
+    :global(.slide) .foot { display: contents; }
+    :global(.slide) .phrase { grid-area: phrase; padding: 20px 28px 0; }
+    :global(.slide) .foot ol { grid-area: steps; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 14px 28px 24px; }
+    /* In the bar above the demo, as on a wide window, but the bar starts below the text here. */
+    :global(.slide) .foot button { position: static; grid-area: chrome; justify-self: end; margin-block: 1px; }
+  }
+  @media screen and (max-width: 760px) and (orientation: portrait), screen and (max-width: 699px) {
+    :global(.slide) .pin { gap: 10px; padding: calc(var(--header-h) + 10px) 0 12px; }
+    :global(.slide) .top { gap: 8px; }
+    :global(.slide) .head { padding: 12px 14px 10px; }
+    :global(.slide) h4 { margin-bottom: 2px; font-size: 1.1875rem; }
+    :global(.slide) .head .body { font-size: .875rem; line-height: 1.65; }
+    :global(.slide) .chrome { padding-inline: 14px; font-size: .75rem; }
+    :global(.slide) button { padding-inline: 14px; font-size: .8125rem; }
+    :global(.slide) .phrase { padding: 8px 14px 0; font-size: 1.1875rem; }
+    :global(.slide) .foot ol { gap: 8px; padding: 8px 14px 10px; }
+    :global(.slide) .foot li { padding-top: 4px; font-size: .75rem; line-height: 1.5; }
+  }
+  /* The lower the phone, the less text there is around the demo. The height of the pinned part stays the same when the browser's bar slides away. */
+  @media screen and (max-width: 760px) and (orientation: portrait), screen and (max-width: 699px) {
+    /* The narrowest phones: demos that can do with less width use it to keep their text larger. */
+    @container pin (max-width: 330px) { :global(.slide) .scene { --room: 318; } }
+    @container pin (max-height: 759px) {
+      :global(.slide) .foot li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    }
+    @container pin (max-height: 699px) {
+      :global(.slide) .phrase { display: none; }
+      :global(.slide) .chrome, :global(.slide) button { min-height: 36px; }
+      :global(.slide) .head { padding-block: 8px; }
+      :global(.slide) .head .body { font-size: .8125rem; line-height: 1.55; }
+    }
+    @container pin (max-height: 549px) {
+      :global(.slide) .foot ol { display: none; }
+      :global(.slide) .scene { border-bottom: 0; }
+    }
+  }
+</style>

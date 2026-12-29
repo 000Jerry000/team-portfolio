@@ -1,0 +1,9 @@
+---
+import { css } from '../lib/color';
+import { skies, skyRgb, type SkyName } from '../lib/sky';
+interface Props { id: string; sky: SkyName; labelledby?: string }
+const { id, sky, labelledby } = Astro.props;
+---
+<section id={id} data-sky={sky} class={`ink-${skies[sky].ink}`} aria-labelledby={labelledby ?? `${id}-title`} style={`background-color:${css(skyRgb(sky))}`}>
+  <slot />
+</section>

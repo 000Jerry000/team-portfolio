@@ -1,0 +1,25 @@
+---
+import { vision } from '../data/site';
+import Section from './Section.astro';
+---
+<Section id="vision" sky="vision">
+  <div class="wrap">
+    <h2 id="vision-title" data-statement>
+      <span class="sr">{vision.statement.join('')}</span>
+      <span aria-hidden="true">{vision.statement.map((l) => <span class="line">{[...l].map((c) => <span data-char>{c}</span>)}</span>)}</span>
+    </h2>
+    <div class="cols">{vision.body.map((p) => <p class="body">{p}</p>)}</div>
+  </div>
+</Section>
+<style>
+  h2 { font-size: clamp(2rem, 6.3vw, 5.75rem); line-height: 1.4; margin-bottom: clamp(40px, 8vh, 88px); }
+  .line { display: block; }
+  .line:nth-child(2) { padding-left: 1.5em; }
+  .line:nth-child(3) { padding-left: 3em; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(32px, 6vw, 88px); max-width: 1000px; margin-left: auto; }
+  .cols p { margin: 0; }
+  @media (max-width: 760px) {
+    .cols { grid-template-columns: 1fr; }
+    .line:nth-child(n) { padding-left: 0; }
+  }
+</style>

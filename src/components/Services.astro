@@ -1,0 +1,38 @@
+---
+import { services } from '../data/site';
+import Section from './Section.astro';
+import ServiceRail from './ServiceRail.astro';
+---
+<Section id="services" sky="services">
+  <div class="wrap">
+    <h2 id="services-title" class="reveal">{services.heading}</h2>
+    <p class="lead reveal">{services.lead}</p>
+  </div>
+
+  {/* One section per field. Another field gets its own section after these. */}
+  <ServiceRail id="services-ai" {...services.ai} />
+  <ServiceRail id="services-systems" {...services.systems} />
+  <ServiceRail id="services-apps" {...services.apps} />
+
+  <div class="wrap">
+    <div class="flow">
+      <h3>{services.flow.heading}</h3>
+      <ol>
+        {services.flow.steps.map((s, i) => (
+          <li><span class="n">{i + 1}</span><h4>{s.title}</h4><p>{s.body}</p></li>
+        ))}
+      </ol>
+      <a class="btn" href="#contact">サービスについて相談する</a>
+    </div>
+  </div>
+</Section>
+<style>
+  .flow { margin-top: clamp(96px, 16vh, 168px); }
+  .flow ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 4vw, 64px); margin: 40px 0 48px; padding: 0; list-style: none; }
+  .n { display: block; font: italic 700 3rem/1 var(--latin); color: var(--red); margin-bottom: 16px; }
+  h4 { margin: 0 0 8px; font: 700 1.25rem/1.5 var(--sans); }
+  .flow p { margin: 0; color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .flow ol { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

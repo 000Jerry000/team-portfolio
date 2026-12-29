@@ -1,0 +1,68 @@
+---
+const a = { name: '検査予約.xlsx', head: ['受付番号', '日付', '状況'], rows: [['A-101', '12/07', '済'], ['A-102', '12/08', '未']] };
+const b = { name: '受付記録.csv', head: ['番号', '来院日', '結果'], rows: [['A-103', '2026.12.9', '完了'], ['A-101', '2026.12.7', '完了']] };
+const out = [['A-101', '2026/12/07', '受付済み'], ['A-102', '2026/12/08', '未受付'], ['A-103', '2026/12/09', '受付済み']];
+---
+<div class="rec" role="img" aria-label="表記の異なる二つの表を一つにまとめ、日付と状況の書き方をそろえ、重複を1件見つける例">
+  <div class="src">
+    {[a, b].map((t) => (
+      <table>
+        <caption>{t.name}</caption>
+        <thead><tr>{t.head.map((h) => <th>{h}</th>)}</tr></thead>
+        <tbody>{t.rows.map((r) => <tr>{r.map((c, i) => <td class:list={[{ odd: i > 0 }]}><span>{c}</span></td>)}</tr>)}</tbody>
+      </table>
+    ))}
+  </div>
+  <table class="out">
+    <caption>受付データ</caption>
+    <thead><tr><th>受付番号</th><th>日付</th><th>状況</th></tr></thead>
+    <tbody>{out.map((r, n) => <tr style={`--i:${n}`}>{r.map((c) => <td><span>{c}</span></td>)}</tr>)}</tbody>
+    <tfoot><tr><td colspan="3"><span>重複を1件まとめました（A-101）</span></td></tr></tfoot>
+  </table>
+</div>
+<style>
+  .rec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 6vw, 88px); align-items: center; padding: clamp(32px, 6vw, 72px) clamp(20px, 6vw, 88px); }
+  .src { display: grid; gap: 28px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 700; padding: 0 0 8px; }
+  th, td { border: 1px solid #c9d6df; padding: 10px 12px; text-align: left; font-weight: 400; }
+  th { background: #eef4f8; font-size: .8125rem; color: #47566a; }
+  .src table { transition: transform 1s var(--ease); }
+  .src table:first-child { transform: translateX(-14px) rotate(-1.6deg); }
+  .src table:last-child { transform: translateX(22px) rotate(1.4deg); }
+  .odd span { padding: 1px .35em; margin-left: -.35em; transition: background .4s, box-shadow .4s; }
+  .out { border-top: 3px solid #1b2433; }
+  .out td span { display: block; opacity: 0; transform: translateX(-70px); transition: opacity .45s, transform .9s var(--ease); transition-delay: calc(var(--i, 0) * .2s); }
+  .out td { height: 47px; overflow: hidden; }
+  .out tfoot td { font-weight: 700; color: #b5031f; }
+  .out tfoot td span { transform: none; }
+  :global(.stage.s1) .src table { transform: none; }
+  :global(.stage.s1) .odd span { background: var(--ai-soft); box-shadow: 0 0 0 2px var(--ai); }
+  :global(.stage.s2) .out tbody td span, :global(.stage.s3) .out tfoot td span { opacity: 1; transform: none; }
+  @container scene (max-width: 860px) { .rec { gap: 28px; padding-inline: 28px; } }
+  @container scene (max-width: 679px) {
+    .rec { grid-template-columns: minmax(0, 1fr); padding-inline: 16px; }
+    th, td { padding: 9px 8px; font-size: .875rem; }
+    .src table:first-child, .src table:last-child { transform: none; }
+    .out td span { transform: translateY(-24px); }
+  }
+  /* Beside its text in the sideways layout, where there is less room. */
+  @media screen {
+    :global(.slide) .rec { gap: clamp(28px, 4vw, 64px); padding: 36px clamp(24px, 4vw, 64px); }
+  }
+  @container scene (max-width: 760px) { :global(.slide) .rec { gap: 24px; padding-inline: 24px; } }
+  /* Little room in the scene, whatever the window: the compact arrangement, which slide.ts enlarges to fill the space. */
+  @container scene (max-width: 679px) or (max-height: 399px) {
+    :global(.slide) .rec { --grow: 1.5; --need: var(--room, 346); width: min(100%, 34rem); justify-self: center; gap: 12px; padding: 12px; line-height: 1.5; }
+    :global(.slide) .src { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    :global(.slide .stage) .src table:nth-child(n) { transform: none; }
+    :global(.slide .stage:not(.s2)) .out tbody td span { transform: translateY(-24px); }
+    :global(.slide) table { font-size: .75rem; }
+    :global(.slide) caption { padding-bottom: 2px; }
+    :global(.slide) .rec th, :global(.slide) .rec td { height: auto; padding: 3px 5px; font-size: .75rem; }
+    :global(.slide) .src th, :global(.slide) .src td { padding-inline: 3px; font-size: .6875rem; letter-spacing: -.02em; white-space: nowrap; }
+    :global(.slide) .odd span { margin-left: 0; padding: 1px 2px; }
+  }
+  /* A wide but low scene: all three tables in one row. */
+  @container scene (min-width: 680px) and (max-height: 399px) { :global(.slide) .rec { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+</style>

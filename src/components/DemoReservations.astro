@@ -1,0 +1,117 @@
+---
+import Phone from './Phone.astro';
+const times = ['10:00', '11:00', '13:00', '14:00', '15:00'];
+const days = [['月', 7], ['火', 8], ['水', 9], ['木', 10], ['金', 11]] as const;
+/** The customer's choice, as day and time counted from 0. */
+const chosen = { name: '青木', day: 3, time: 1 };
+const booked = [
+  { name: '井上', day: 0, time: 0 }, { name: '佐藤', day: 0, time: 3 },
+  { name: '木村', day: 1, time: 1 }, { name: '石井', day: 1, time: 2 },
+  { name: '小川', day: 2, time: 0 }, { name: '森田', day: 2, time: 4 },
+  { name: '佐藤', day: 3, time: 0 }, { name: '中野', day: 3, time: 2 },
+  { name: '井上', day: 4, time: 1 }, { name: '岡本', day: 4, time: 3 },
+];
+const full = (time: number) => booked.some((b) => b.day === chosen.day && b.time === time);
+const cell = ({ day, time }: { day: number; time: number }) => `grid-area:${time + 2}/${day + 2}`;
+---
+<div class="res" role="img" aria-label="スマートフォンで12月10日木曜日の11時を選ぶと、店の予約表に自動で入り、前日にお知らせが届く例">
+  <Phone>
+    <div class="pick">
+      <b>日時を選ぶ</b>
+      <p>12月10日（木）</p>
+      {times.map((t, i) => (
+        <div class:list={['slot', { full: full(i), chosen: i === chosen.time }]}>
+          <span>{t}</span><span class="free"><span>{full(i) ? '満' : '空き'}</span>{i === chosen.time && <span>予約済み</span>}</span>{i === chosen.time && <i></i>}
+        </div>
+      ))}
+    </div>
+    <div class="done"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 7" pathLength="1" /></svg><b>予約を受け付けました</b><span>12月10日（木）11:00</span></div>
+    <div class="alert"><small>明日のご予約</small><b>12月10日（木）11:00</b></div>
+  </Phone>
+  <div class="table">
+    <div class="title"><b>予約表</b><span>12月7日 – 11日</span></div>
+    <div class="grid">
+      {days.map(([d, n], i) => <span class="day" style={`grid-area:1/${i + 2}`}>{d}<b>{n}</b></span>)}
+      {times.map((t, i) => <span class="time" style={`grid-area:${i + 2}/1`}>{t}</span>)}
+      {times.flatMap((_, time) => days.map((_, day) => <i style={cell({ day, time })}></i>))}
+      {booked.map((b) => <span class="block" style={cell(b)}>{b.name}</span>)}
+      <span class="block mine" style={cell(chosen)}>{chosen.name}</span>
+    </div>
+    <div class="state"><span>この枠の受付を自動で締め切りました</span><span>前日のお知らせを送りました</span></div>
+  </div>
+</div>
+<style>
+  .res { --row: 3.3em; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 7vw, 104px); align-items: center; padding: clamp(32px, 6vw, 72px) clamp(20px, 7vw, 104px); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  small { font-size: max(.8125em, .6875rem); color: #47566a; }
+
+  /* The phone: free times, then the confirmation, then the reminder. */
+  .pick { padding: 2.2em 1.2em 0; }
+  .pick > b { display: block; font-size: 1.125em; }
+  .pick p { margin: 0 0 .7em; font-size: max(.875em, .6875rem); color: #47566a; }
+  .slot { position: relative; display: flex; justify-content: space-between; align-items: center; height: 2.7em; margin-bottom: .5em; padding: 0 .9em; border: 1px solid var(--ai); color: #0a5672; font-weight: 700; transition: background .3s, color .3s; }
+  .slot.full { border-color: #dbe5ec; background: #eef4f8; color: #5b6a7c; font-weight: 400; }
+  .free { display: grid; justify-items: end; }
+  .free span { grid-area: 1 / 1; transition: opacity .3s; }
+  .chosen .free span:last-child, :global(.stage.s2) .chosen .free span:first-child { opacity: 0; }
+  :global(.stage.s2) .chosen .free span:last-child { opacity: 1; }
+  /* The touch of a finger. */
+  .slot i { position: absolute; right: 1.2em; top: 50%; width: 3.4em; height: 3.4em; margin: -1.7em -1em 0 0; border-radius: 50%; background: #1b2433; opacity: 0; }
+  :global(.stage.s1) .slot.chosen { background: var(--ai); color: #fff; transition-delay: .25s; }
+  :global(.stage.s1:not(.s2)) .slot i { animation: touch .8s ease-out; }
+  @keyframes touch { 0% { opacity: 0; transform: scale(1.5); } 30% { opacity: .35; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.4); } }
+  .done { position: absolute; inset: auto .5em .5em; height: 10.5em; display: grid; justify-items: center; align-content: center; gap: .3em; background: #1b2433; border-radius: 1.1em; color: #fff; text-align: center; transform: translateY(110%); transition: transform .8s var(--ease); }
+  .done svg { width: 2.8em; height: 2.8em; padding: .4em; border-radius: 50%; background: var(--ai); fill: none; stroke: #fff; stroke-width: 2.6; }
+  .done path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s .45s; }
+  .done b { font-size: max(.9375em, .6875rem); }
+  .done span { font-size: max(.875em, .6875rem); }
+  :global(.stage.s2) .done { transform: none; }
+  :global(.stage.s2) .done path { stroke-dashoffset: 0; }
+  .alert { position: absolute; z-index: 2; inset: 1.9em .6em auto; padding: .6em .9em; background: #fff; border: 1px solid #c9d6df; border-left: .3em solid var(--red); box-shadow: 0 12px 24px -10px rgb(27 36 51 / .45); transform: translateY(-8em); transition: transform .8s var(--ease); }
+  .alert small, .alert b { display: block; }
+  .alert b { font-size: max(.9375em, .6875rem); white-space: nowrap; }
+  :global(.stage.s3) .alert { transform: none; }
+
+  /* The shop's own view of the week. */
+  .table { background: #fff; border: 1px solid #c9d6df; font-size: .9375em; }
+  .title { display: flex; justify-content: space-between; align-items: center; padding: .8em 1.4em; background: #eef4f8; }
+  .title b { font-size: 1.0625em; }
+  .title span { font-size: max(.875em, .6875rem); color: #47566a; }
+  .grid { display: grid; grid-template: 3em repeat(5, var(--row)) / 3.8em repeat(5, minmax(0, 1fr)); border-block: 1px solid #c9d6df; }
+  .day, .time { display: flex; align-items: center; justify-content: center; font-size: max(.875em, .6875rem); color: #47566a; }
+  .day { gap: .4em; }
+  .day b { color: #1b2433; }
+  .grid i { border: solid #dbe5ec; border-width: 1px 0 0 1px; }
+  .block { display: grid; place-items: center; margin: 4px 3px 3px 4px; background: #e2e9ef; font-size: max(.875em, .6875rem); white-space: nowrap; }
+  .mine { position: relative; z-index: 1; background: var(--ai); color: #fff; font-weight: 700; opacity: 0; transform: translate(-24em, 2em) scale(1.3); transition: opacity .3s .6s, transform 1.2s var(--ease) .6s; }
+  :global(.stage.s1) .mine { opacity: 1; transform: none; }
+  .state { display: grid; padding: .8em 1.4em; font-weight: 700; }
+  .state span { grid-area: 1 / 1; opacity: 0; transition: opacity .3s; }
+  .state span:last-child { color: #b5031f; }
+  :global(.stage.s2:not(.s3)) .state span:first-child, :global(.stage.s3) .state span:last-child { opacity: 1; }
+
+  @container scene (max-width: 860px) { .res { gap: 28px; padding-inline: 28px; } }
+  @container scene (max-width: 679px) {
+    .res { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-inline: 16px; }
+    .table { width: 100%; }
+    .title, .state { padding-inline: 1em; }
+    .mine { transform: translateY(-8em); }
+  }
+  /* Beside its text in the sideways layout, where there is less room. */
+  @media screen {
+    :global(.slide) .res { gap: clamp(24px, 3.4vw, 52px); padding: 36px clamp(24px, 3.4vw, 52px); }
+  }
+  @container scene (max-width: 760px) { :global(.slide) .res { gap: 24px; padding-inline: 24px; } }
+  /* Little room in the scene, whatever the window: the compact arrangement, which slide.ts enlarges to fill the space. */
+  @container scene (max-width: 679px) or (max-height: 399px) {
+    :global(.slide) .res { --grow: 1.5; --need: 346; width: min(100%, 34rem); justify-self: center; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; font-size: .5625rem; }
+    :global(.slide) .alert b { letter-spacing: -.05em; }
+    :global(.slide) .slot { font-size: .6875rem; height: 2.1em; }
+    :global(.slide) .table { font-size: .6875rem; }
+    :global(.slide) .res { --row: 2.6em; }
+    :global(.slide) .grid { grid-template: 2.2em repeat(5, var(--row)) / 3em repeat(5, minmax(0, 1fr)); }
+    :global(.slide) .day { flex-direction: column; gap: 0; line-height: 1.2; }
+    :global(.slide) .block { margin: 2px 1px 1px 2px; letter-spacing: -.06em; }
+    :global(.slide) .title, :global(.slide) .state { padding: .4em .7em; }
+    :global(.slide) .mine { transform: translate(-10em, 1em); }
+  }
+</style>

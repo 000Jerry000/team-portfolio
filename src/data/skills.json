@@ -1,0 +1,118 @@
+[
+  {
+    "id": "frontend",
+    "ja": "フロントエンド",
+    "en": "Frontend",
+    "skills": [
+      { "name": "Next.js", "icon": "/skills/next-js.svg" },
+      { "name": "React", "icon": "/skills/react.svg" },
+      { "name": "TypeScript", "icon": "/skills/typescript.svg" },
+      { "name": "Tailwind CSS", "icon": "/skills/tailwind-css.svg" },
+      { "name": "Vite", "icon": "/skills/vite.svg" },
+      { "name": "JavaScript", "icon": "/skills/javascript.svg" },
+      { "name": "Vue.js", "icon": "/skills/vue-js.svg" },
+      { "name": "HTML5", "icon": "/skills/html5.svg" },
+      { "name": "CSS3", "icon": "/skills/css3.svg" },
+      { "name": "Sass", "icon": "/skills/sass.svg" },
+      { "name": "Redux", "icon": "/skills/redux.svg" },
+      { "name": "MUI", "icon": "/skills/mui.svg" },
+      { "name": "Chakra UI", "icon": "/skills/chakra-ui.svg" },
+      { "name": "Bootstrap", "icon": "/skills/bootstrap.svg" },
+      { "name": "jQuery", "icon": "/skills/jquery.svg" },
+      { "name": "WordPress", "icon": "/skills/wordpress.svg" },
+      { "name": "Shopify", "icon": "/skills/shopify.svg" }
+    ]
+  },
+  {
+    "id": "backend",
+    "ja": "バックエンド",
+    "en": "Backend",
+    "skills": [
+      { "name": "Python", "icon": "/skills/python.svg" },
+      { "name": "Node.js", "icon": "/skills/node-js.svg" },
+      { "name": "FastAPI", "icon": "/skills/fastapi.svg" },
+      { "name": "Go", "icon": "/skills/go.svg" },
+      { "name": "Ruby on Rails", "icon": "/skills/ruby-on-rails.svg" },
+      { "name": "PHP", "icon": "/skills/php.svg" },
+      { "name": "Laravel", "icon": "/skills/laravel.svg" },
+      { "name": "Django", "icon": "/skills/django.svg" },
+      { "name": "Express", "icon": "/skills/express.svg" }
+    ]
+  },
+  {
+    "id": "ai",
+    "ja": "AI・機械学習",
+    "en": "AI / Machine Learning",
+    "skills": [
+      { "name": "Claude", "icon": "/skills/claude.svg" },
+      { "name": "OpenAI", "icon": "/skills/openai.svg" },
+      { "name": "Gemini", "icon": "/skills/gemini.svg" },
+      { "name": "PyTorch", "icon": "/skills/pytorch.svg" },
+      { "name": "LangChain", "icon": "/skills/langchain.svg" },
+      { "name": "Dify", "icon": "" }
+    ]
+  },
+  {
+    "id": "mobile",
+    "ja": "モバイル・デスクトップ",
+    "en": "Mobile / Desktop",
+    "skills": [
+      { "name": "Swift", "icon": "/skills/swift.svg" },
+      { "name": "iOS", "icon": "/skills/ios.svg" },
+      { "name": "macOS", "icon": "/skills/ios.svg" },
+      { "name": "Electron", "icon": "/skills/electron.svg" },
+      { "name": "Kotlin", "icon": "/skills/kotlin.svg" },
+      { "name": "Android", "icon": "/skills/android.svg" },
+      { "name": "Java", "icon": "/skills/java.svg" },
+      { "name": "Dart", "icon": "/skills/dart.svg" },
+      { "name": "Flutter", "icon": "/skills/flutter.svg" },
+      { "name": "React Native", "icon": "/skills/react.svg" },
+      { "name": "C++", "icon": "/skills/cpp.svg" }
+    ]
+  },
+  {
+    "id": "database",
+    "ja": "データベース",
+    "en": "Database",
+    "skills": [
+      { "name": "PostgreSQL", "icon": "/skills/postgresql.svg" },
+      { "name": "MySQL", "icon": "/skills/mysql.svg" },
+      { "name": "Redis", "icon": "/skills/redis.svg" },
+      { "name": "Supabase", "icon": "/skills/supabase.svg" },
+      { "name": "Firebase", "icon": "/skills/firebase.svg" },
+      { "name": "MongoDB", "icon": "/skills/mongodb.svg" }
+    ]
+  },
+  {
+    "id": "cloud",
+    "ja": "クラウド・インフラ",
+    "en": "Cloud",
+    "skills": [
+      { "name": "AWS", "icon": "/skills/aws.svg" },
+      { "name": "Google Cloud", "icon": "/skills/google-cloud.svg" },
+      { "name": "Vercel", "icon": "/skills/vercel.svg" },
+      { "name": "Cloudflare", "icon": "/skills/cloudflare.svg" },
+      { "name": "Docker", "icon": "/skills/docker.svg" },
+      { "name": "Netlify", "icon": "/skills/netlify.svg" },
+      { "name": "Heroku", "icon": "/skills/heroku.svg" },
+      { "name": "DigitalOcean", "icon": "/skills/digitalocean.svg" },
+      { "name": "GitHub", "icon": "/skills/github.svg" },
+      { "name": "Git", "icon": "/skills/git.svg" }
+    ]
+  },
+  {
+    "id": "business",
+    "ja": "業務ツール連携",
+    "en": "Business Integration",
+    "skills": [
+      { "name": "Salesforce", "icon": "/skills/salesforce.svg" },
+      { "name": "Slack", "icon": "/skills/slack.svg" },
+      { "name": "Microsoft 365", "icon": "/skills/microsoft-365.svg" },
+      { "name": "Notion", "icon": "/skills/notion.svg" },
+      { "name": "Jira", "icon": "/skills/jira.svg" },
+      { "name": "LINE", "icon": "/skills/line.svg" },
+      { "name": "Chatwork", "icon": "/skills/chatwork.webp" },
+      { "name": "Google Apps Script", "icon": "/skills/google-apps-script.svg" }
+    ]
+  }
+]

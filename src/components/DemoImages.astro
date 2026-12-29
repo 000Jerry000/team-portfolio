@@ -1,0 +1,123 @@
+---
+/** Instruments are drawn at the origin, then placed; `box` is the detection frame in scene units. */
+const items = [
+  { kind: 'scissors', name: 'ハサミ', at: 'translate(172 232) rotate(-15)', box: [115, 88, 144, 276] },
+  { kind: 'tweezers', name: 'ピンセット', at: 'translate(304 236) rotate(8)', box: [276, 108, 54, 253] },
+  { kind: 'tweezers', name: 'ピンセット', at: 'translate(376 236) rotate(-4)', box: [354, 107, 44, 255] },
+  { kind: 'syringe', name: '注射器', at: 'translate(574 134) rotate(-6)', box: [434, 97, 240, 64] },
+  { kind: 'syringe', name: '注射器', at: 'translate(580 222) rotate(4)', box: [440, 195, 240, 61] },
+  { kind: 'gauze', name: 'ガーゼ', at: 'translate(520 346) rotate(-9)', box: [464, 293, 111, 105] },
+  { kind: 'gauze', name: 'ガーゼ', at: 'translate(638 350) rotate(12)', box: [580, 295, 115, 109] },
+  { kind: 'gauze', name: 'ガーゼ', at: 'translate(756 344) rotate(-3)', box: [703, 295, 105, 97] },
+  { kind: 'vial', name: 'バイアル', at: 'translate(756 168) rotate(4)', box: [721, 107, 67, 122] },
+  { kind: 'vial', name: 'バイアル', at: 'translate(830 174) rotate(-3)', box: [797, 113, 67, 122] },
+];
+const tally = [['ハサミ', 1, 1], ['ピンセット', 2, 2], ['注射器', 2, 2], ['ガーゼ', 3, 4], ['バイアル', 2, 2]] as const;
+---
+<div class="img" role="img" aria-label="トレーに並んだ器具をAIが見つけて数え、ガーゼが必要数より1枚少ないことを示す例">
+  <svg viewBox="60 20 840 450">
+    <defs>
+      <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9cab" /><stop offset=".5" stop-color="#e4ebf1" /><stop offset="1" stop-color="#7f8e9d" /></linearGradient>
+      <linearGradient id="tray" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbe5ec" /><stop offset=".5" stop-color="#c3d0da" /><stop offset="1" stop-color="#d3dee6" /></linearGradient>
+      <pattern id="weave" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0H7M0 0V7" stroke="#d3dbe0" stroke-width="1.4" /></pattern>
+      <g id="scissors">
+        <path d="M-7 0 -15 -138 Q-6 -134 5 0Z M7 0 15 -138 Q6 -134 -5 0Z" fill="url(#steel)" stroke="#5f6e7d" stroke-width="1.2" />
+        <path d="M4 0 C-6 34 -16 44 -26 62 M-4 0 C6 34 16 44 26 62" fill="none" stroke="#7c8b9a" stroke-width="9" stroke-linecap="round" />
+        <ellipse cx="-34" cy="88" rx="19" ry="28" transform="rotate(16 -34 88)" fill="none" stroke="#7c8b9a" stroke-width="9" />
+        <ellipse cx="34" cy="88" rx="19" ry="28" transform="rotate(-16 34 88)" fill="none" stroke="#7c8b9a" stroke-width="9" />
+        <circle r="5.5" fill="#eef3f7" stroke="#5f6e7d" stroke-width="1.4" />
+      </g>
+      <g id="tweezers">
+        <path d="M-3 -122 C-16 -40 -19 40 -4 120 L-1 120 C-7 40 -6 -40 1 -118Z" fill="url(#steel)" stroke="#5f6e7d" stroke-width="1.2" />
+        <path d="M3 -122 C16 -40 19 40 4 120 L1 120 C7 40 6 -40 -1 -118Z" fill="url(#steel)" stroke="#5f6e7d" stroke-width="1.2" />
+        <path d="M-13 -20h8M-14 -10h8M-14 0h8M5 -20h8M6 -10h8M6 0h8" stroke="#5f6e7d" stroke-width="1.4" />
+      </g>
+      <g id="syringe">
+        <path d="M-134 0H-72" stroke="#7f8e9d" stroke-width="2.4" />
+        <path d="M-78 -6h14v12h-14z" fill="#e58a2b" />
+        <rect x="-64" y="-15" width="118" height="30" rx="3" fill="#fff" fill-opacity=".86" stroke="#5f7486" stroke-width="1.6" />
+        <rect x="-62" y="-12" width="58" height="24" fill="#a9d8e8" />
+        <path d="M-4 -12h9v24h-9z" fill="#2b3a4a" />
+        <path d="M5 -3h82v6H5z" fill="#eef3f7" stroke="#5f7486" stroke-width="1.2" />
+        <path d="M54 -24h6v48h-6zM87 -17h6v34h-6z" fill="#dfe8ee" stroke="#5f7486" stroke-width="1.4" />
+        <path d="M-50 -15v8M-38 -15v11M-26 -15v8M-14 -15v11M-2 -15v8M10 -15v11M22 -15v8M34 -15v11" stroke="#5f7486" stroke-width="1.3" />
+      </g>
+      <g id="gauze">
+        <rect x="-44" y="-40" width="88" height="80" rx="3" fill="#fff" stroke="#b9c5cd" stroke-width="1.4" />
+        <rect x="-44" y="-40" width="88" height="80" rx="3" fill="url(#weave)" />
+        <path d="M-44 0H44M0 -40V40" stroke="#c3ced5" stroke-width="2" />
+      </g>
+      <g id="vial">
+        <rect x="-15" y="-54" width="30" height="17" rx="3" fill="#c0392f" />
+        <rect x="-11" y="-38" width="22" height="9" fill="#cfd9e0" />
+        <path d="M-11 -29 C-24 -24 -25 -16 -25 -8V48a6 6 0 0 0 6 6H19a6 6 0 0 0 6-6V-8C25 -16 24 -24 11 -29Z" fill="#e9f3f7" stroke="#5f7486" stroke-width="1.6" />
+        <rect x="-25" y="-2" width="50" height="34" fill="#fff" stroke="#b9c5cd" />
+        <path d="M-17 8h34M-17 16h24M-17 24h30" stroke="#8d9cab" stroke-width="2.4" />
+      </g>
+    </defs>
+    <rect x="76" y="36" width="808" height="418" rx="30" fill="#aebdc8" />
+    <rect x="86" y="44" width="788" height="400" rx="24" fill="url(#tray)" stroke="#f3f7fa" stroke-width="3" />
+    {items.map((it) => (
+      <g>
+        <use href={`#${it.kind}`} transform={it.at} opacity=".25" style="filter:brightness(0) blur(4px);translate:5px 8px" />
+        <use href={`#${it.kind}`} transform={it.at} />
+      </g>
+    ))}
+    {items.map(({ name, box: [x, y, w, h] }, i) => (
+      <g class="box" style={`--i:${i}`}>
+        <rect x={x} y={y} width={w} height={h} fill="none" stroke="#0c6a8c" stroke-width="2.4" />
+        <rect x={x - 1.2} y={y - 21} width={name.length * 13.5 + 12} height="21" fill="#0c6a8c" />
+        <text x={x + 5} y={y - 5.5} font-size="13.5" font-weight="700" fill="#fff" textLength={name.length * 13.5}>{name}</text>
+      </g>
+    ))}
+  </svg>
+  <table>
+    <caption>読み取り結果</caption>
+    <thead><tr><th scope="col">器具</th><th scope="col">検出</th><th scope="col">必要</th></tr></thead>
+    <tbody>
+      {tally.map(([n, got, need], i) => (
+        <tr class:list={[{ short: got < need }]} style={`--i:${i}`}><td>{n}</td><td><span>{got}</span></td><td>{need}</td></tr>
+      ))}
+    </tbody>
+    <tfoot><tr><td colspan="3"><span>ガーゼが1枚足りません</span></td></tr></tfoot>
+  </table>
+</div>
+<style>
+  .img { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: clamp(20px, 3vw, 44px); align-items: center; padding: clamp(20px, 3.4vw, 44px); }
+  svg { display: block; width: 100%; height: auto; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-top: 3px solid #1b2433; font-variant-numeric: tabular-nums; font-size: .9375rem; }
+  caption { text-align: left; font-weight: 700; padding-bottom: 8px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid #c9d6df; text-align: right; font-weight: 400; }
+  th { font-size: .8125rem; color: #47566a; }
+  th:first-child, td:first-child { text-align: left; }
+  td span { display: inline-block; opacity: 0; transition: opacity .3s; transition-delay: calc(.4s + var(--i, 0) * .36s); }
+  tr { transition: background .4s; }
+  tfoot td { text-align: left; font-weight: 700; color: #b5031f; border: 0; }
+  :global(.stage.s1) tbody td span, :global(.stage.s3) tfoot td span { opacity: 1; }
+  :global(.stage.s3) .short { background: #fde6e6; font-weight: 700; }
+  .box { opacity: 0; transition: opacity .25s; }
+  :global(.stage.s1) .box { opacity: 1; transition-delay: calc(var(--i) * .18s); }
+  @container scene (max-width: 760px) { .img { grid-template-columns: minmax(0, 1fr); } }
+  /* Beside its text in the sideways layout, where there is less room. */
+  @media screen {
+    :global(.slide) .img { grid-template-columns: minmax(0, 1fr) clamp(200px, 30%, 250px); }
+  }
+  @container scene (max-width: 760px) { :global(.slide) .img { gap: 20px; padding-inline: 20px; } }
+  /* Little room in the scene, whatever the window: the compact arrangement, which slide.ts enlarges to fill the space. */
+  @container scene (max-width: 679px) or (max-height: 399px) {
+    :global(.slide) .img { --grow: 1.5; --need: var(--room, 346); width: min(100%, 34rem); justify-self: center; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; line-height: 1.5; }
+    /* A width of its own, so that it shrinks along with the rest when the window is low. */
+    :global(.slide) .img > svg { width: min(100%, 26rem); margin-inline: auto; }
+    /* The table lies on its side: one column for each instrument. */
+    :global(.slide) table { display: block; border: 0; background: none; font-size: .6875rem; }
+    :global(.slide) caption { display: block; padding: 0 0 2px; }
+    :global(.slide) thead { display: none; }
+    :global(.slide) tbody { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #fff; border-top: 2px solid #1b2433; }
+    :global(.slide) tbody tr { display: grid; grid-template-columns: 1fr 1fr; padding: 4px 0; }
+    :global(.slide) tbody td { padding: 0 2px; border: 0; text-align: right; }
+    :global(.slide) tbody td:first-child { grid-column: 1 / -1; text-align: center; white-space: nowrap; }
+    :global(.slide) tbody td:last-child { text-align: left; }
+    :global(.slide) tbody td:last-child::before { content: '/ '; }
+    :global(.slide) tfoot td { padding: 4px 0 0; font-size: .75rem; }
+  }
+</style>

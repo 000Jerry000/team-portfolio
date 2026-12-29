@@ -1,0 +1,96 @@
+---
+import { nav, site } from '../data/site';
+import Logo from './Logo.astro';
+---
+<header class="header" data-header data-logo-side={site.logoSide}>
+  <div class="bar" aria-hidden="true"></div>
+  <a class="slot" href="#top" data-logo-slot aria-label="AuroraDev ページの先頭へ"><Logo /></a>
+  <a class="mark" href="#top" data-mark aria-label="AuroraDev ページの先頭へ"><Logo write /></a>
+  <nav id="nav" aria-label="メインメニュー">
+    <ul>
+      {nav.map((n, i) => <li style={`--i:${i}`}><a href={n.href}>{n.label}</a></li>)}
+    </ul>
+  </nav>
+  <div class="tools">
+    <button class="menu" type="button" data-menu aria-expanded="false" aria-controls="nav">メニュー</button>
+    <button class="motion" type="button" data-motion aria-pressed="false" title="画面の動きを止める">
+      <span class="sr">画面の動きを止める</span>
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+        <path class="pause" d="M6 4h3v12H6zM11 4h3v12h-3z" fill="currentColor" />
+        <path class="play" d="M6 3.5 16 10 6 16.5z" fill="currentColor" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<style is:global>
+  .header {
+    --logo-h: 46px;
+    position: fixed; inset: 0 0 auto; z-index: 20; height: var(--header-h);
+    display: flex; align-items: center; gap: 20px; padding-inline: var(--edge);
+    color: var(--h-ink, #f5f3fb); transition: color .3s;
+  }
+  .header .bar {
+    position: absolute; inset: 0; z-index: -1; background: var(--h-bg, transparent);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .header .slot { order: 9; flex: none; height: var(--logo-h); aspect-ratio: 882 / 1018; color: var(--red); }
+  .header[data-logo-side='left'] .slot { order: -1; }
+  .header .slot svg { display: block; width: 100%; height: 100%; }
+  .header .mark { display: none; color: var(--red); }
+  .header.on-red .slot, .header.on-red .mark { color: #fff; }
+  .header .tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .header nav ul { display: flex; gap: clamp(16px, 2.3vw, 36px); margin: 0; padding: 0; list-style: none; }
+  .header nav a {
+    display: block; padding: 10px 0; color: inherit; text-decoration: none; font-weight: 500; font-size: .9375rem;
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 7px) / 0 1.5px no-repeat; transition: background-size .35s var(--ease);
+  }
+  .header nav a:hover, .header nav a[aria-current] { background-size: 100% 1.5px; }
+  .header button {
+    min-width: 44px; height: 44px; padding: 0 10px; border: 0; background: none; color: inherit;
+    font: 500 .9375rem/1 var(--sans); cursor: pointer;
+  }
+  .header .motion { display: grid; place-items: center; }
+  .header .motion .play, .header .motion[aria-pressed='true'] .pause { display: none; }
+  .header .motion[aria-pressed='true'] .play { display: block; }
+  .header .menu { display: none; }
+
+  /* The header is drawn out from the logo as it lands. */
+  .js .header .slot { visibility: hidden; }
+  .js .header .mark {
+    display: block; position: fixed; left: 0; top: 0; transform-origin: 50% 50%; transition: color .4s; border-radius: 4px;
+  }
+  .js .header .mark svg { display: block; width: 100%; height: 100%; }
+  .js .header .bar { transform: scaleX(0); transform-origin: 100% 50%; transition: transform .7s var(--ease); }
+  .js .header[data-logo-side='left'] .bar { transform-origin: 0 50%; }
+  .js .header nav li, .js .header .tools {
+    opacity: 0; transform: translateX(28px); visibility: hidden;
+    transition: opacity .45s, transform .6s var(--ease), visibility 0s .5s; transition-delay: 0s, 0s, .5s;
+  }
+  .js .header.landed .bar, .js .header:focus-within .bar { transform: none; }
+  .js .header.landed nav li, .js .header.landed .tools,
+  .js .header:focus-within nav li, .js .header:focus-within .tools {
+    opacity: 1; transform: none; visibility: visible; transition-delay: calc((5 - var(--i, 0)) * 55ms);
+  }
+
+  @media (max-width: 899px) {
+    .header { --logo-h: 40px; }
+    .header .tools { margin-left: 0; order: -1; }
+    .header[data-logo-side='left'] .tools { margin-left: auto; order: 9; }
+    .header .slot { margin-left: auto; }
+    .header[data-logo-side='left'] .slot { margin-left: 0; }
+    .js .header .menu { display: block; margin-left: -10px; }
+    .header nav { display: none; }
+    .header.open nav {
+      display: block; position: absolute; top: 100%; left: 0; right: 0; padding: 8px var(--gutter) 28px;
+      background: var(--h-bg, #10122e); border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    }
+    .header.open nav ul { flex-direction: column; gap: 0; }
+    .header.open nav a { padding: 14px 0; font-size: 1.125rem; }
+  }
+  /* A phone held sideways: every link has to fit under the header. */
+  @media (max-width: 899px) and (max-height: 499px) {
+    .header.open nav { max-height: calc(100vh - var(--header-h)); max-height: calc(100dvh - var(--header-h)); overflow-y: auto; }
+    .header.open nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  }
+</style>

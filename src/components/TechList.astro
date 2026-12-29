@@ -1,0 +1,59 @@
+---
+/** The skills section of the previous portfolio, on its original paper colour. */
+import { techList } from '../data/site';
+import groups from '../data/skills.json';
+const KANJI = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+---
+<div class="paper">
+  <div class="head rise" data-inview>
+    <span class="seal" aria-hidden="true">技</span>
+    <h2 id="skills-title" class="title">{techList.heading}</h2>
+    <p class="en" lang="en">{techList.en}</p>
+  </div>
+
+  <div class="groups">
+    {groups.map((g, i) => (
+      <section class="rise" data-inview aria-labelledby={`skill-${g.id}`}>
+        <h3 id={`skill-${g.id}`}>
+          <span class="num" aria-hidden="true">{KANJI[i] ?? i + 1}</span>
+          <span>{g.ja}</span>
+          <small lang="en">{g.en}</small>
+        </h3>
+        <ul>
+          {g.skills.map((s) => (
+            <li>
+              {s.icon
+                ? <img src={s.icon} alt="" width="20" height="20" loading="lazy" />
+                : <span class="initial" aria-hidden="true">{s.name[0]}</span>}
+              <span>{s.name}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</div>
+<style>
+  .paper { --ink: #1e1b18; --ink-2: #4d4740; --seal: #a8141f; --rule: rgb(30 27 24 / .32); padding: clamp(32px, 5vw, 72px) clamp(18px, 5vw, 72px); background: #ebe3d3; color: var(--ink); }
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  .head { display: grid; grid-template-columns: auto 1fr; column-gap: clamp(16px, 2vw, 30px); align-items: end; margin-bottom: clamp(44px, 6vw, 80px); }
+  .seal { grid-row: 1 / 3; display: grid; place-items: center; width: clamp(56px, 7.6vw, 104px); aspect-ratio: 1; border: 1px solid var(--seal); color: var(--seal); font: 700 clamp(1.5rem, 3.3vw, 2.75rem)/1 var(--mincho); }
+  .title { margin: 0; line-height: 1.5; font-size: clamp(2.125rem, 4.6vw, 3.75rem); letter-spacing: .14em; }
+  .en { display: flex; align-items: center; gap: 16px; margin: 0; font: italic 500 1.1875rem/1.6 var(--latin); letter-spacing: .2em; color: var(--ink-2); }
+  .en::after { content: ''; flex: 1; max-width: 280px; height: 1px; background: var(--rule); }
+
+  .groups section { padding: clamp(22px, 2.6vw, 34px) 0; border-top: 1px solid var(--rule); }
+  .groups section:last-child { border-bottom: 1px solid var(--rule); }
+  .groups h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 16px; font: 700 1.25rem/1.5 var(--mincho); letter-spacing: .1em; }
+  .num { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--seal); color: var(--seal); font-size: 1.0625rem; letter-spacing: 0; }
+  small { font: italic 500 1rem/1.5 var(--latin); letter-spacing: .1em; color: var(--ink-2); }
+  .groups ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  .groups li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 9px; background: #f8f4eb; border: 1px solid rgb(30 27 24 / .16); font-size: .875rem; font-weight: 500; white-space: nowrap; transition: border-color .3s var(--ease), transform .3s var(--ease); }
+  .groups li:hover { border-color: var(--seal); transform: translateY(-2px); }
+  .groups img, .initial { flex: none; width: 20px; height: 20px; object-fit: contain; }
+  .initial { display: grid; place-items: center; background: #1e1b18; color: #f8f4eb; font: 700 .875rem/1 var(--latin); }
+
+  :global(.js) .rise { opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+  :global(.js) .rise.in { opacity: 1; transform: none; }
+</style>

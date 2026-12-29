@@ -1,0 +1,63 @@
+---
+import { works } from '../data/site';
+import Draft from './Draft.astro';
+import Rosette from './Rosette.astro';
+import Section from './Section.astro';
+---
+<Section id="works" sky="works">
+  <div class="wrap">
+    <h2 id="works-title" class="reveal">{works.heading}</h2>
+    <p class="lead reveal">{works.lead}</p>
+    <ol>
+      {works.items.map((w, i) => (
+        <li style={`--i:${i}`}>
+          <article>
+            <div class={`visual v${i % 3}`}>
+              {w.image ? <img src={w.image} alt="" loading="lazy" /> : <Rosette seed={i} />}
+            </div>
+            <div class="text">
+              <p class="meta">{w.draft && <Draft />}<span>{w.period}</span></p>
+              <h3>{w.title}</h3>
+              <p class="role">{w.role}<span>（チーム {w.team}）</span></p>
+              <dl>
+                <div><dt>課題</dt><dd>{w.issue}</dd></div>
+                <div><dt>対応</dt><dd>{w.action}</dd></div>
+                <div><dt>成果</dt><dd class="result">{w.result}</dd></div>
+              </dl>
+              <p class="tech"><span class="sr">使用技術：</span>{w.tech.join('、')}</p>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Section>
+<style>
+  ol { margin: clamp(48px, 9vh, 96px) 0 0; padding: 0; list-style: none; display: grid; gap: 40px; }
+  article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: #f4f5fb; color: #181c33; --ink-2: #4a5070; --line: #c8cce0; box-shadow: 0 -1px 0 #a9afcf, 0 -10px 24px -14px rgb(3 5 25 / .45); }
+  .visual { position: relative; overflow: hidden; min-height: 260px; display: grid; place-items: center; }
+  .visual :global(svg) { position: absolute; width: 128%; height: auto; aspect-ratio: 1; }
+  .visual img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  .v0 { background: #2b2170; color: #b9b0ff; }
+  .v1 { background: #0f4d5e; color: #9fe3ea; }
+  .v2 { background: #6d1238; color: #ffb3c4; }
+  .text { padding: clamp(24px, 3.6vw, 52px); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 14px; color: var(--ink-2); }
+  h3 { margin: 0 0 6px; }
+  .role { margin: 0 0 22px; color: var(--ink-2); }
+  .role span { white-space: nowrap; }
+  dl { margin: 0; }
+  dl div { display: grid; grid-template-columns: 4em 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+  dt { color: var(--ink-2); }
+  dd { margin: 0; text-wrap: pretty; }
+  .result { font-weight: 700; }
+  .tech { margin: 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  @media (min-width: 1000px) and (min-height: 760px) {
+    ol { gap: 56px; }
+    li { position: sticky; top: calc(var(--header-h) + 28px + var(--i) * 20px); }
+  }
+  @media (max-width: 860px) {
+    article { grid-template-columns: minmax(0, 1fr); }
+    .visual { min-height: 200px; }
+  }
+</style>

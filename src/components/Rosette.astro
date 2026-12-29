@@ -1,0 +1,21 @@
+---
+/** Engine-turned line pattern, as on certificates. Each project gets its own. */
+interface Props { seed: number }
+const { seed } = Astro.props;
+const petals = [7, 5, 9, 6, 11][seed % 5];
+const twist = [2.2, 3.4, 1.6][seed % 3];
+const lines = Array.from({ length: 26 }, (_, k) => {
+  const t = k / 25;
+  const pts = Array.from({ length: 241 }, (_, i) => {
+    const a = (i / 240) * Math.PI * 2;
+    const r = 60 + 118 * t + (16 + 26 * Math.sin(t * Math.PI)) * Math.sin(a * petals + t * twist * Math.PI);
+    return `${(200 + r * Math.cos(a)).toFixed(1)} ${(200 + r * Math.sin(a)).toFixed(1)}`;
+  });
+  return `M${pts.join('L')}Z`;
+});
+---
+<svg viewBox="0 0 400 400" aria-hidden="true"><path d={lines.join('')} fill="none" stroke="currentColor" stroke-width=".8" /></svg>
+<style>
+  svg { display: block; width: 100%; height: 100%; animation: turn 90s linear infinite; }
+  @keyframes turn { to { transform: rotate(1turn); } }
+</style>

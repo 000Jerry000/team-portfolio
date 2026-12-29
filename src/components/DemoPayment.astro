@@ -1,0 +1,124 @@
+---
+/** A customer proves who they are, pays in the app, and the payment appears in the business's records. */
+import Phone from './Phone.astro';
+const code = [...'482017'];
+const past = [['12/07', '田中', '4,500円', true], ['12/04', '井上', '6,000円', false], ['12/02', '木村', '4,500円', false]] as const;
+---
+<div class="pay" role="img" aria-label="SMSの確認コードで本人を確かめてからアプリで4,500円を支払うと、会社の入金一覧に自動で記録される例">
+  <Phone>
+    <div class="login">
+      <b>ログイン</b>
+      <small>SMSで届いた確認コード</small>
+      <p class="code">{code.map((c, i) => <span style={`--i:${i}`}><i>{c}</i></span>)}</p>
+      <p class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 7" /></svg>本人確認済み</p>
+      <svg class="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.500 3.500 9 8 11 4.500-2 8-5.500 8-11V5Z" /><path class="tick" d="M8 12 11 15 16.500 9" pathLength="1" /></svg>
+    </div>
+    <div class="bill">
+      <b>お支払い</b>
+      <small>訪問サービス 60分</small>
+      <p class="sum">4,500<small>円</small></p>
+      <p class="card"><i></i>カード 末尾1234</p>
+      <p class="button">支払う<i></i></p>
+    </div>
+    <div class="done"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 7" pathLength="1" /></svg><b>お支払い完了</b><span>4,500円</span></div>
+  </Phone>
+  <div class="books">
+    <div class="title"><b>入金の一覧</b><span>会社の画面</span></div>
+    <table>
+      <thead><tr><th>利用日</th><th>お名前</th><th>金額</th><th>状況</th></tr></thead>
+      <tbody>{past.map(([day, name, sum, now]) => <tr class:list={[{ now }]}><td>{day}</td><td>{name}</td><td>{sum}</td><td>{now ? <span class="turn"><span>お支払い待ち</span><span>入金済み</span></span> : '入金済み'}</td></tr>)}</tbody>
+    </table>
+    <div class="state"><span>お支払いを待っています</span><span>入金を自動で記録しました</span></div>
+  </div>
+</div>
+<style>
+  .pay { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 7vw, 104px); align-items: center; padding: clamp(32px, 6vw, 72px) clamp(20px, 7vw, 104px); font-size: 1rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  p { margin: 0; }
+  small { font-size: max(.8125em, .6875rem); color: #47566a; }
+
+  .login, .bill { padding: 2.4em 1.2em 0; }
+  .login > b, .bill > b { display: block; font-size: 1.25em; }
+  .login > small, .bill > small { display: block; margin-top: .8em; white-space: nowrap; }
+  .code { display: grid; grid-template-columns: repeat(6, 1fr); gap: .25em; margin-top: .4em; }
+  .code span { display: grid; place-items: center; height: 2.4em; border: 1px solid #a9b8c4; }
+  .code i { font-style: normal; font-weight: 700; font-size: max(1.0625em, .6875rem); opacity: 0; transition: opacity .15s; }
+  :global(.stage.s0) .code i { opacity: 1; transition-delay: calc(.4s + var(--i) * .2s); }
+  .ok { display: flex; align-items: center; gap: .3em; margin-top: 1em; color: #0a5672; font-size: max(.875em, .6875rem); font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity .3s; }
+  .ok svg { flex: none; width: 1.2em; fill: none; stroke: currentColor; stroke-width: 3; }
+  :global(.stage.s0) .ok { opacity: 1; transition-delay: 1.8s; }
+  .shield { display: block; width: 6em; margin: 1.6em auto 0; fill: var(--ai-soft); stroke: var(--ai); stroke-width: 1.3; stroke-linejoin: round; }
+  .tick { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .4s; }
+  :global(.stage.s0) .tick { stroke-dashoffset: 0; transition-delay: 1.7s; }
+
+  .bill { position: absolute; inset: 0; background: #fff; transform: translateX(102%); transition: transform .7s var(--ease); }
+  :global(.stage.s1) .bill { transform: none; }
+  .sum { margin-top: .1em; padding-bottom: .3em; border-bottom: 2px solid #1b2433; font-size: 2.25em; font-weight: 700; line-height: 1.4; }
+  .sum small { font-size: .45em; color: inherit; margin-left: .2em; }
+  .card { display: flex; align-items: center; gap: .6em; margin-top: 1.2em; font-size: max(.875em, .6875rem); white-space: nowrap; }
+  .card i { flex: none; width: 1.9em; height: 1.3em; background: linear-gradient(#1b2433 0 0) 0 30% / 100% 25% no-repeat, var(--ai); }
+  .button { position: relative; margin-top: 1.2em; padding: .7em 0; background: var(--ai); color: #fff; font-weight: 700; text-align: center; }
+  /* The touch of a finger. */
+  .button i { position: absolute; left: 50%; top: 50%; width: 3.4em; height: 3.4em; margin: -1.7em; border-radius: 50%; background: #1b2433; opacity: 0; }
+  :global(.stage.s2:not(.s3)) .button i { animation: touch .8s .3s ease-out; }
+  @keyframes touch { 0% { opacity: 0; transform: scale(1.5); } 30% { opacity: .45; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.4); } }
+  .done { position: absolute; inset: auto .5em .5em; height: 10.5em; display: grid; justify-items: center; align-content: center; gap: .3em; background: #1b2433; border-radius: 1.1em; color: #fff; text-align: center; transform: translateY(110%); transition: transform .8s var(--ease); }
+  .done svg { width: 2.8em; height: 2.8em; padding: .4em; border-radius: 50%; background: var(--ai); fill: none; stroke: #fff; stroke-width: 2.6; }
+  .done path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s .45s; }
+  .done b { font-size: max(.9375em, .6875rem); white-space: nowrap; }
+  .done span { font-size: max(.875em, .6875rem); }
+  :global(.stage.s3) .done { transform: none; }
+  :global(.stage.s3) .done path { stroke-dashoffset: 0; }
+
+  .books { background: #fff; border: 1px solid #c9d6df; font-size: .9375em; }
+  .title { display: flex; justify-content: space-between; align-items: center; padding: .8em 1.4em; background: #eef4f8; white-space: nowrap; }
+  .title b { font-size: 1.0625em; }
+  .title span { font-size: max(.875em, .6875rem); color: #47566a; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .9em .5em; border-top: 1px solid #c9d6df; text-align: left; font-weight: 400; white-space: nowrap; }
+  th { font-size: max(.875em, .6875rem); color: #47566a; }
+  th:first-child, td:first-child { padding-left: 1.4em; }
+  th:last-child, td:last-child { padding-right: 1.4em; }
+  .now td { transition: background .5s .5s; }
+  .turn { display: grid; }
+  .turn span { grid-area: 1 / 1; font-weight: 700; transition: opacity .3s .5s; }
+  .turn span:last-child { color: #0a5672; }
+  :global(.stage.s3) .now td { background: var(--ai-soft); }
+  :global(.stage.s3) .turn span:first-child, :global(.stage:not(.s3)) .turn span:last-child { opacity: 0; }
+  .state { display: grid; padding: .8em 1.4em; border-top: 1px solid #c9d6df; font-weight: 700; }
+  .state span { grid-area: 1 / 1; transition: opacity .3s .5s; }
+  .state span:first-child { color: #47566a; }
+  .state span:last-child { color: #b5031f; }
+  :global(.stage.s3) .state span:first-child, :global(.stage:not(.s3)) .state span:last-child { opacity: 0; }
+
+  @container scene (max-width: 860px) { .pay { gap: 28px; padding-inline: 28px; } }
+  @container scene (max-width: 679px) {
+    .pay { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-inline: 16px; }
+    .books { width: 100%; }
+  }
+  @container scene (max-width: 318px) { th:nth-child(3), td:nth-child(3) { display: none; } }
+  /* Beside its text in the sideways layout, where there is less room. */
+  @media screen { :global(.slide) .pay { gap: clamp(24px, 3.4vw, 52px); padding: 36px clamp(24px, 3.4vw, 52px); } }
+  @container scene (max-width: 760px) {
+    :global(.slide) .books { font-size: .8125em; }
+    :global(.slide) th, :global(.slide) td { padding-inline: .3em; }
+    :global(.slide) th:first-child, :global(.slide) td:first-child { padding-left: 1em; }
+    :global(.slide) th:last-child, :global(.slide) td:last-child { padding-right: .8em; }
+  }
+  @container scene (max-width: 760px) { :global(.slide) .pay { gap: 24px; padding-inline: 24px; } }
+  /* Little room in the scene, whatever the window: the compact arrangement, which slide.ts enlarges to fill the space. */
+  @container scene (max-width: 679px) or (max-height: 399px) {
+    :global(.slide) .pay { --grow: 1.5; --need: 346; width: min(100%, 34rem); justify-self: center; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; font-size: .5625rem; }
+    :global(.slide) .login, :global(.slide) .bill { padding-inline: .8em; }
+    :global(.slide) .login > small, :global(.slide) .ok { letter-spacing: -.06em; }
+    :global(.slide) .sum small { font-size: .6em; }
+    :global(.slide) .button { margin-top: .8em; padding-block: .4em; font-size: .6875rem; }
+    :global(.slide) .done { height: 13.5em; }
+    :global(.slide) .books { font-size: .6875rem; }
+    :global(.slide) .title, :global(.slide) .state { padding: .5em .8em; }
+    :global(.slide) .state { letter-spacing: -.04em; }
+    :global(.slide) .title span, :global(.slide) th:nth-child(3), :global(.slide) td:nth-child(3) { display: none; }
+    :global(.slide) th, :global(.slide) td { padding-inline: .3em; }
+    :global(.slide) th:first-child, :global(.slide) td:first-child { padding-left: .8em; }
+    :global(.slide) th:last-child, :global(.slide) td:last-child { padding-right: .6em; }
+  }
+</style>

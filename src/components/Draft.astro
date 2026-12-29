@@ -1,0 +1,11 @@
+---
+interface Props { label?: string }
+const { label = '記入例' } = Astro.props;
+---
+<span class="draft">{label}</span>
+<style>
+  .draft {
+    display: inline-block; padding: .15em .7em .2em; border: 1px dashed currentColor;
+    font: 500 .8125rem/1.5 var(--sans); letter-spacing: .04em; white-space: nowrap; vertical-align: middle;
+  }
+</style>

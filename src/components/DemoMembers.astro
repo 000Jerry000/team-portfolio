@@ -1,0 +1,125 @@
+---
+import Phone from './Phone.astro';
+const fields = [['お名前', '青木 さくら'], ['コース', '月4回'], ['開始日', '12月7日']];
+/** The first one is the new member. `left` marks the one whose membership runs out soon. */
+const members = [
+  { no: '0248', name: '青木 さくら', plan: '月4回', until: '2027/12/07' },
+  { no: '0247', name: '井上 健', plan: '月8回', until: '2027/11/20' },
+  { no: '0163', name: '木村 陽子', plan: '月4回', until: '2026/12/14', left: 'あと7日' },
+  { no: '0102', name: '佐藤 誠', plan: '月8回', until: '2027/03/02' },
+];
+/** Widths of the barcode's bars and gaps, in turn. */
+const code = [2, 1, 1, 2, 3, 1, 1, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 1, 2, 2, 1, 1, 3, 2, 1, 1, 1, 3, 1, 2];
+const bars = code.map((w, i) => ({ w, x: code.slice(0, i).reduce((a, b) => a + b, 0) })).filter((_, i) => i % 2 === 0);
+const length = code.reduce((a, b) => a + b, 0);
+---
+<div class="mem" role="img" aria-label="スマートフォンから入会を申し込むと、会員証が発行されて会員名簿に加わり、更新が近い会員が1名いることを示す例">
+  <Phone>
+    <div class="form">
+      <b>入会フォーム</b>
+      {fields.map(([k, v]) => <p><small>{k}</small><span>{v}</span></p>)}
+      <strong>申し込む</strong>
+    </div>
+    <div class="pass">
+      <b>会員証</b>
+      <div class="card">
+        <small>No. 0248</small>
+        <span>青木 さくら</span>
+        <svg viewBox={`0 0 ${length} 14`} preserveAspectRatio="none">{bars.map(({ x, w }) => <rect x={x} width={w} height="14" />)}</svg>
+      </div>
+      <p>入会の手続きが<br />完了しました</p>
+    </div>
+  </Phone>
+  <div class="list">
+    <div class="title"><b>会員名簿</b><span class="count"><span>247名</span><span>248名</span></span></div>
+    <div class="row head"><span>会員番号</span><span>お名前</span><span>コース</span><span>更新日</span></div>
+    {members.map((m, i) => (
+      <div class:list={['row', i ? 'old' : 'new', { soon: m.left }]}>
+        <span>{m.no}</span><span>{m.name}</span><span>{m.plan}</span>
+        <span class="until"><span>{m.until}</span>{m.left && <em>{m.left}</em>}</span>
+      </div>
+    ))}
+    <div class="note"><span>更新が近い方が1名います</span><span class="send">案内を送る</span></div>
+  </div>
+</div>
+<style>
+  .mem { --row: 3.25em; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 7vw, 104px); align-items: center; padding: clamp(32px, 6vw, 72px) clamp(20px, 7vw, 104px); font-size: 1rem; line-height: 1.5; }
+  p { margin: 0; }
+  small { font-size: max(.8125em, .6875rem); color: #47566a; }
+
+  /* The phone: the form makes way for the membership card. */
+  .form, .pass { position: absolute; inset: 0; padding: 2.4em 1.2em 1.2em; transition: opacity .4s, transform .8s var(--ease); }
+  .form > b, .pass > b { display: block; margin-bottom: .7em; font-size: 1.125em; }
+  .form p { margin-bottom: .8em; }
+  .form p small { display: block; }
+  .form p span { display: block; padding: .3em .7em; border: 1px solid #a9b8c4; white-space: nowrap; }
+  .form strong { display: block; margin-top: 1.3em; padding: .6em; background: var(--ai); color: #fff; text-align: center; font-weight: 700; }
+  .pass { display: flex; flex-direction: column; opacity: 0; transform: translateY(3em); }
+  .pass p { margin-top: 1.4em; text-align: center; font-size: max(.875em, .6875rem); font-weight: 700; }
+  .card { display: flex; flex-direction: column; padding: 1.1em 1em 1em; border-radius: .8em; background: linear-gradient(150deg, #0c6a8c, #1b2433 85%); color: #fff; transform: rotateX(80deg) rotate(-8deg); transition: transform 1s var(--ease); }
+  .card small { color: #d9eef6; }
+  .card > span { margin: 2.4em 0 .7em; font: 700 1.25em/1.4 var(--mincho); white-space: nowrap; }
+  .card svg { display: block; width: 100%; height: 2.8em; padding: .4em .6em; background: #fff; border-radius: .2em; fill: #1b2433; }
+  :global(.stage.s1) .form { opacity: 0; transform: translateY(-3em); }
+  :global(.stage.s1) .pass { opacity: 1; transform: none; transition-delay: .25s; }
+  :global(.stage.s1) .card { transform: none; transition-delay: .3s; }
+
+  /* The list: everyone moves down to make room for the new member. */
+  .list { overflow: hidden; background: #fff; border: 1px solid #c9d6df; font-size: .9375em; font-variant-numeric: tabular-nums; }
+  .title { display: flex; justify-content: space-between; align-items: center; padding: .8em 1.4em; background: #eef4f8; }
+  .title b { font-size: 1.0625em; }
+  .count { display: grid; justify-items: end; }
+  .count span { grid-area: 1 / 1; transition: opacity .3s; }
+  .count span:last-child { opacity: 0; color: var(--ai); font-weight: 700; }
+  .row { position: relative; display: grid; grid-template-columns: 4.6em minmax(0, 1.3fr) minmax(0, .9fr) 6em; gap: .8em; align-items: center; height: var(--row); padding-inline: 1.4em; border-top: 1px solid #c9d6df; background: #fff; white-space: nowrap; transition: transform .9s var(--ease), background .4s; }
+  .head { z-index: 1; height: 2.4em; color: #47566a; }
+  .head span { font-size: max(.875em, .6875rem); }
+  .old { transform: translateY(calc(var(--row) * -1)); }
+  .new { opacity: 0; transform: translateX(-5em); background: var(--ai-soft); transition: opacity .4s .3s, transform .9s var(--ease) .3s; }
+  .until { display: grid; }
+  .until > * { grid-area: 1 / 1; transition: opacity .3s; }
+  em { opacity: 0; font-style: normal; font-weight: 700; color: #b5031f; }
+  .note { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 1em; min-height: 3.6em; padding: .6em 1.4em; border-top: 1px solid #c9d6df; background: #fff; font-weight: 700; color: #b5031f; }
+  .note span { opacity: 0; transition: opacity .4s; }
+  .send { padding: .3em 1em; border: 1px solid currentColor; font-size: max(.875em, .6875rem); white-space: nowrap; transition-delay: .4s; }
+  :global(.stage.s2) .old, :global(.stage.s2) .new { opacity: 1; transform: none; }
+  :global(.stage.s2) .count span:first-child { opacity: 0; }
+  :global(.stage.s2) .count span:last-child { opacity: 1; }
+  :global(.stage.s3) .soon { background: #fde6e6; }
+  :global(.stage.s3) .soon .until span { opacity: 0; }
+  :global(.stage.s3) em, :global(.stage.s3) .note span { opacity: 1; }
+
+  @container scene (max-width: 860px) { .mem { gap: 28px; padding-inline: 28px; } }
+  @container scene (max-width: 760px) {
+    .row { grid-template-columns: 3.6em minmax(0, 1.3fr) minmax(0, .9fr) 5.6em; }
+    .row, .title, .note { padding-inline: 1em; }
+  }
+  @container scene (max-width: 679px) {
+    .mem { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-inline: 16px; }
+    .list { width: 100%; }
+    .row { grid-template-columns: 3em minmax(0, 1fr) 5.6em; padding-inline: 1em; }
+    .row > :nth-child(3) { display: none; }
+    .head > :first-child { letter-spacing: -.08em; }
+    .title, .note { padding-inline: 1em; }
+    .note { flex-wrap: wrap; gap: .3em 1em; }
+  }
+  @container scene (max-width: 318px) {
+    .row { grid-template-columns: minmax(0, 1fr) 5.6em; }
+    .row > :first-child { display: none; }
+  }
+  /* Beside its text in the sideways layout, where there is less room. */
+  @media screen {
+    :global(.slide) .mem { gap: clamp(24px, 3.4vw, 52px); padding: 36px clamp(24px, 3.4vw, 52px); }
+  }
+  @container scene (max-width: 760px) { :global(.slide) .mem { gap: 24px; padding-inline: 24px; } }
+  /* Little room in the scene, whatever the window: the compact arrangement, which slide.ts enlarges to fill the space. */
+  @container scene (max-width: 679px) or (max-height: 399px) {
+    :global(.slide) .mem { --grow: 1.5; --need: 346; width: min(100%, 34rem); justify-self: center; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; font-size: .5625rem; }
+    :global(.slide) .form p span { font-size: .6875rem; }
+    :global(.slide) .list { font-size: .75rem; }
+    :global(.slide) .row { --row: 2.7em; grid-template-columns: minmax(0, 1fr) 5.4em; gap: .4em; padding-inline: .7em; }
+    :global(.slide) .row > :first-child, :global(.slide) .row > :nth-child(3) { display: none; }
+    :global(.slide) .title { padding: .4em .7em; }
+    :global(.slide) .note { flex-wrap: wrap; gap: .3em; padding: .5em .7em; }
+  }
+</style>

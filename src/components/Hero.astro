@@ -1,0 +1,58 @@
+---
+import { hero } from '../data/site';
+import Logo from './Logo.astro';
+import Section from './Section.astro';
+---
+<Section id="top" sky="hero">
+  <div class="stick">
+    <div class="inner wrap">
+      <h1 id="top-title">
+        <span class="sr">AuroraDev</span>
+        <span class="word" aria-hidden="true">
+          <span class="a" data-hero-slot><Logo /></span>{[...'uroraDev'].map((c, i) => (
+            <span class="l" data-letter><span style={`--i:${i}`}>{c}</span></span>
+          ))}
+        </span>
+      </h1>
+      <div class="under">
+        <p class="kana">{hero.kana}</p>
+        <div>
+          <p class="lead">{hero.lead}</p>
+          <p class="role">{hero.role}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  /* The extra height is the runway for the logo's flight. */
+  :global(#top) { height: 175vh; height: 175svh; }
+  .stick { position: sticky; z-index: 2; top: 0; height: 100vh; height: 100svh; }
+  .inner { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: clamp(28px, 5vh, 56px); padding-top: 4vh; }
+  h1 { margin: 0; }
+  .word {
+    display: flex; align-items: baseline; white-space: nowrap; line-height: 1;
+    font-family: var(--latin); font-style: italic; font-weight: 700; font-size: var(--wordmark); letter-spacing: -.012em;
+  }
+  .a { flex: none; height: .96em; aspect-ratio: 882 / 1018; color: var(--red); margin-right: .015em; transform: translateY(.135em); }
+  .a :global(svg) { display: block; width: 100%; height: 100%; }
+  .l, .l > span { display: inline-block; }
+  .under { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 24px 48px; }
+  .kana { margin: 0; white-space: nowrap; font: 700 clamp(1.25rem, 2.2vw, 1.875rem)/1.5 var(--mincho); letter-spacing: .06em; }
+  .lead { margin: 0 0 .5em; font: 700 clamp(1.25rem, 2.2vw, 1.875rem)/1.5 var(--mincho); }
+  .role { margin: 0; max-width: 33em; text-wrap: pretty; color: var(--ink-2); }
+
+  :global(.js) .a { visibility: hidden; }
+  :global(.js.intro) .l > span { opacity: 0; transform: translateY(.3em) rotate(8deg); }
+  :global(.js.intro.go) .l > span {
+    opacity: 1; transform: none; transition: opacity .5s, transform .9s var(--ease); transition-delay: calc(.75s + var(--i) * 65ms);
+  }
+  :global(.js.intro) .under { opacity: 0; }
+  :global(.js.intro.go) .under { opacity: 1; transition: opacity .9s 1.45s; }
+
+  @media (max-width: 760px) {
+    .under { grid-template-columns: 1fr; }
+    .inner { gap: 36px; }
+  }
+</style>

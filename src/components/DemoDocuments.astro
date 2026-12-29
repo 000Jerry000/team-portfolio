@@ -1,0 +1,69 @@
+---
+const fields = [['来院日', '12月7日'], ['症状', 'のどの痛み、せき'], ['アレルギー', 'なし']];
+---
+<div class="doc" role="img" aria-label="問診票の来院日、症状、アレルギーの欄をAIが読み取り、受付記録の入力欄に転記する例">
+  <div class="paper">
+    <b>問診票</b>
+    {fields.map(([k, v], i) => <p style={`--i:${i}`}><small>{k}</small><span class="hand">{v}</span></p>)}
+    <i class="scan"></i>
+  </div>
+  <div class="form">
+    <b>受付記録</b>
+    {fields.map(([k, v], i) => <p style={`--i:${i}`}><small>{k}</small><span class="input"><span>{v}</span></span></p>)}
+    <div class="state"><span>読み取り中</span><span>担当者の確認待ち</span></div>
+  </div>
+</div>
+<style>
+  .doc { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: clamp(28px, 7vw, 104px); align-items: center; padding: clamp(32px, 6vw, 72px) clamp(20px, 7vw, 104px); }
+  b { display: block; font-weight: 700; }
+  p { margin: 0; }
+  small { font-size: .8125rem; color: #47566a; }
+  .paper { position: relative; padding: 32px 28px 56px; background: #fffefb; border: 1px solid #dcdcd4; box-shadow: 0 18px 40px -18px rgb(27 36 51 / .35); transform: rotate(-7deg) translateY(10px); transition: transform 1s var(--ease); }
+  .paper b { font: 700 1.625rem/1.4 var(--mincho); padding-bottom: 12px; border-bottom: 3px solid #1b2433; }
+  .paper p { padding: 14px 0 12px; border-bottom: 1px solid #cfcfc6; }
+  .hand { display: table; padding: 0 .35em; margin-left: -.35em; font: 700 1.1875rem/1.6 var(--mincho); outline: 2px solid transparent; transition: outline-color .3s, background .3s; transition-delay: calc(.35s + var(--i) * .42s); }
+  .scan { position: absolute; left: -8%; right: -8%; top: 0; height: 3px; background: var(--ai); opacity: 0; box-shadow: 0 -34px 44px 14px color-mix(in srgb, var(--ai) 28%, transparent); }
+  .form { background: #fff; border: 1px solid #c9d6df; }
+  .form b { padding: 16px 24px; background: #eef4f8; border-bottom: 1px solid #c9d6df; }
+  .form p { display: grid; grid-template-columns: 6em 1fr; align-items: center; gap: 12px; padding: 16px 24px 0; }
+  .input { min-height: 46px; display: flex; align-items: center; padding: 6px 14px; border: 1px solid #a9b8c4; overflow: hidden; }
+  .input span { opacity: 0; transform: translateX(-60px); transition: opacity .4s, transform .8s var(--ease); transition-delay: calc(var(--i) * .22s); }
+  .state { display: grid; padding: 18px 24px 20px; font-size: .9375rem; font-weight: 700; }
+  .state span { grid-area: 1 / 1; opacity: 0; transition: opacity .3s; }
+  :global(.stage.s1) .paper { transform: none; }
+  :global(.stage.s1) .hand { outline-color: var(--ai); background: var(--ai-soft); }
+  :global(.stage.s1:not(.s2)) .scan { animation: scan 1.7s cubic-bezier(.45, 0, .55, 1) both; }
+  :global(.stage.s2) .input span { opacity: 1; transform: none; }
+  :global(.stage.s1:not(.s3)) .state span:first-child, :global(.stage.s3) .state span:last-child { opacity: 1; }
+  :global(.stage.s3) .state span:last-child { color: #b5031f; }
+  @keyframes scan { 0% { top: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+  @container scene (max-width: 860px) { .doc { gap: 28px; padding-inline: 28px; } }
+  @container scene (max-width: 679px) {
+    .doc { grid-template-columns: minmax(0, 1fr); }
+    .paper { max-width: 320px; }
+    .form p { grid-template-columns: 4.25em 1fr; padding-inline: 16px; }
+    .input { padding-inline: 10px; }
+    .form b, .state { padding-inline: 16px; }
+    .input span { transform: translateY(-40px); }
+  }
+  @container scene (max-width: 318px) { .form p { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+  /* Beside its text in the sideways layout, where there is less room. */
+  @media screen {
+    :global(.slide) .doc { gap: clamp(28px, 4vw, 64px); padding: 36px clamp(24px, 4vw, 64px); }
+  }
+  @container scene (max-width: 760px) { :global(.slide) .doc { gap: 24px; padding-inline: 24px; } }
+  /* Little room in the scene, whatever the window: the compact arrangement, which slide.ts enlarges to fill the space. */
+  @container scene (max-width: 679px) or (max-height: 399px) {
+    :global(.slide) .doc { --grow: 1.5; --need: 346; width: min(100%, 34rem); justify-self: center; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; padding: 14px; line-height: 1.6; }
+    :global(.slide) small { font-size: .6875rem; }
+    :global(.slide) .paper { padding: 12px 12px 18px; }
+    :global(.slide) .paper b { padding-bottom: 4px; border-width: 2px; font-size: 1rem; }
+    :global(.slide) .paper p { padding: 5px 0 4px; }
+    :global(.slide) .hand { font-size: .8125rem; }
+    :global(.slide) .form b { padding: 6px 10px; font-size: .875rem; }
+    :global(.slide) .form p { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 5px 10px 0; }
+    :global(.slide) .input { min-height: 28px; padding: 2px 8px; font-size: .8125rem; }
+    :global(.slide .stage:not(.s2)) .input span { transform: translateY(-40px); }
+    :global(.slide) .state { padding: 8px 10px; font-size: .75rem; }
+  }
+</style>

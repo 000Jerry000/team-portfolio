@@ -1,0 +1,11 @@
+---
+import { horizonGradient, type SkyName } from '../lib/sky';
+interface Props { from: SkyName; to: SkyName; size?: 'short' | 'long' }
+const { from, to, size = 'short' } = Astro.props;
+---
+<div class:list={['horizon', size]} data-from={from} data-to={to} aria-hidden="true" style={`background:${horizonGradient(from, to)}`}></div>
+<style>
+  .horizon { margin-block: -1px; }
+  .short { height: 42vh; height: 42svh; }
+  .long { height: 86vh; height: 86svh; }
+</style>
